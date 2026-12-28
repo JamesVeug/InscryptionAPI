@@ -130,6 +130,7 @@ public class InscryptionAPIPlugin : BaseUnityPlugin
         //if (TextureHelper.BaseGameCustomAppearancesPublic.IsNullOrEmpty())
         //    TextureHelper.InstantiateBaseGameCustomAppearances();
 
+        LineNumbers.Enable(HarmonyInstance);
         HarmonyInstance.PatchAll(InscryptionAPIPlugin.APIAssembly);
     }
 

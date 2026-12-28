@@ -30,6 +30,16 @@ target = "plugins/InscryptionAPI.pdb"
 source = "InscryptionAPI/bin/Release/InscryptionAPI.xml"
 target = "plugins/InscryptionAPI.xml"
 
+# File and line for exceptions in the game's own code. It has line numbers but no code, and only fits the Assembly-CSharp.dll that it was made from
+[[build.copy]]
+source = "InscryptionAPI/Thunderstore-Package-Elements/plugins/Assembly-CSharp.pdb"
+target = "plugins/Assembly-CSharp.pdb"
+
+# The same for the Game Pass version
+[[build.copy]]
+source = "InscryptionAPI/Thunderstore-Package-Elements/plugins/Assembly-CSharp.GamePass.pdb"
+target = "plugins/Assembly-CSharp.GamePass.pdb"
+
 [[build.copy]]
 source = "InscryptionAPI/Thunderstore-Package-Elements/monomod/Assembly-CSharp.APIPatcher.mm.dll"
 target = "monomod/Assembly-CSharp.APIPatcher.mm.dll"
