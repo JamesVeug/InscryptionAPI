@@ -24,6 +24,7 @@
 * Update the API to use Latest BepInEx.
 * Bug Fix overlapping challenge icons.
 * Removed some Debug Logging.
+* Fixed the game freezing when a region has more scarce scenery than fits on the map.
 
 # 2.24.1
 * Added Extensions for setting the IconTexture of a Starter Deck.
