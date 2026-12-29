@@ -30,6 +30,8 @@
 * Fixed `TribeManager.AllModdedTribes` always being empty. Icons of modded tribes weren't found, totem tops for them weren't offered and `TribeManager.Remove` did nothing.
 * `TribeManager.NewTribes` and `TribeManager.GetCustomTribeInfo` work again for mods that were built with an older version.
 * Added `TribeInfo.totemChoice`, to offer a tribe only as a totem top or only in card choices. If null, it follows `tribeChoice` as before.
+* Fixed starter decks with missing cards adding another `ModifyCardList` handler at every sync of the starter decks. The old decks were kept and updated for the rest of the session.
+* Fixed the retry button doing nothing after a run whose starter deck isn't registered anymore, usually because its mod was removed. The run now starts with the first starter deck, with a warning.
 
 # 2.24.1
 * Added Extensions for setting the IconTexture of a Starter Deck.

@@ -110,40 +110,43 @@ public static class StarterDeckManager {
     /// </summary>
     public static void SyncDeckList()
     {
-        var decks = BaseGameDecks.Concat(NewDecks).Select(CloneStarterDeck).ToList();
+        // The decks of the last sync are replaced, so they don't have to wait for their cards anymore
+        CardManager.ModifyCardList -= AddMissingCards;
 
-        foreach (var deck in decks)
+        var decks = BaseGameDecks.Concat(NewDecks).Select(CloneStarterDeck).ToList();
+        decks.ForEach(deck => UpdateCards(deck, CardLoader.AllData));
+
+        DecksWithMissingCards = decks.Where(HasMissingCards).ToList();
+        if (DecksWithMissingCards.Count > 0)
         {
-            void UpdateCardsList(List<CardInfo> allcards)
-            {
-                List<CardInfo> cards = new();
-                foreach (var c in deck.CardNames)
-                {
-                    if (allcards.Exists(x => x.name == c))
-                    {
-                        cards.Add(CardLoader.Clone(allcards.Find(x => x.name == c)));
-                    }
-                }
-                deck.Info.cards = cards;
-            }
-            UpdateCardsList(CardLoader.AllData);
-            if (deck.Info.cards.Count != deck.CardNames.Count)
-            {
-                List<CardInfo> TryAddMissingCards(List<CardInfo> x)
-                {
-                    UpdateCardsList(x);
-                    if (deck.Info.cards.Count == deck.CardNames.Count)
-                    {
-                        CardManager.ModifyCardList -= TryAddMissingCards;
-                    }
-                    return x;
-                }
-                CardManager.ModifyCardList += TryAddMissingCards;
-            }
+            CardManager.ModifyCardList += AddMissingCards;
         }
 
         AllDecks = ModifyDeckList?.Invoke(decks) ?? decks;
         AllDeckInfos = AllDecks.Select(fsd => fsd.Info).ToList();
+    }
+
+    private static List<FullStarterDeck> DecksWithMissingCards = new();
+
+    private static bool HasMissingCards(FullStarterDeck deck) => deck.Info.cards.Count != deck.CardNames.Count;
+
+    private static void UpdateCards(FullStarterDeck deck, List<CardInfo> allCards)
+    {
+        deck.Info.cards = deck.CardNames.Select(name => allCards.Find(x => x.name == name)).Where(x => x != null).Select(CardLoader.Clone).ToList();
+    }
+
+    /// <summary>
+    /// Some decks are added before their cards are, so they get those as soon as the card list has them.
+    /// </summary>
+    private static List<CardInfo> AddMissingCards(List<CardInfo> allCards)
+    {
+        DecksWithMissingCards.ForEach(deck => UpdateCards(deck, allCards));
+        DecksWithMissingCards.RemoveAll(deck => !HasMissingCards(deck));
+        if (DecksWithMissingCards.Count == 0)
+        {
+            CardManager.ModifyCardList -= AddMissingCards;
+        }
+        return allCards;
     }
 
     static StarterDeckManager()
@@ -265,6 +268,21 @@ public static class StarterDeckManager {
     {
         Texture2D texture = TextureHelper.GetImageAsTexture(pathToIconTexture);
         return New(pluginGuid, name, title, texture, cardNames, unlockLevel);
+    }
+
+    /// <summary>
+    /// Retrying a run starts one with the same deck, but the mod that added it may have been removed since.
+    /// </summary>
+    [HarmonyPatch(typeof(AscensionMenuScreens), nameof(AscensionMenuScreens.TransitionToGame))]
+    [HarmonyPrefix]
+    private static void ReplaceMissingStarterDeck(bool newRun)
+    {
+        string deck = AscensionSaveData.Data.currentStarterDeck;
+        if (newRun && StarterDecksUtil.GetInfo(deck) == null)
+        {
+            AscensionSaveData.Data.currentStarterDeck = AllDeckInfos[0].name;
+            InscryptionAPIPlugin.Logger.LogWarning($"The starter deck {deck} isn't registered, usually because its mod isn't installed. The run starts with {AllDeckInfos[0].name}");
+        }
     }
 
     [HarmonyPatch(typeof(AscensionUnlockSchedule), "StarterDeckIsUnlockedForLevel")]
