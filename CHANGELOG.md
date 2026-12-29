@@ -25,6 +25,8 @@
 * Bug Fix overlapping challenge icons.
 * Removed some Debug Logging.
 * Fixed the game freezing when a region has more scarce scenery than fits on the map.
+* Fixed Giant cards without an animated portrait being empty, they now show their normal portrait.
+* Fixed the emission of Giant cards being higher than the portrait and losing pixels.
 
 # 2.24.1
 * Added Extensions for setting the IconTexture of a Starter Deck.
