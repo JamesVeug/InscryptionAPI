@@ -255,7 +255,7 @@ public static class RegionManager
     [HarmonyPrefix]
     private static bool ApplyTerrainCustomization(ref EncounterData.StartCondition __result, ref bool reachTerrainOnPlayerSide, int randomSeed)
     {
-        var customregion = NewRegions.ToList()?.Find(x => x.Region == RunState.CurrentMapRegion);
+        var customregion = NewRegions.ToList()?.Find(x => x.Region.name == RunState.CurrentMapRegion.name); // The run has a copy of the region
         if (customregion != null)
         {
             reachTerrainOnPlayerSide &= !customregion.DoNotForceReachTerrain;
