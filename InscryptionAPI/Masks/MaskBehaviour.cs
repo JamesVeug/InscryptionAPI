@@ -35,6 +35,7 @@ public class MaskBehaviour : MonoBehaviour
         }
 
         MeshRenderer renderer = gameObject.GetComponentInChildren<MeshRenderer>();
+        Material[] originals = renderer.sharedMaterials;
         Material[] materials = renderer.materials;
         if (mask.MaterialOverrides.Count > materials.Length)
         {
@@ -101,6 +102,27 @@ public class MaskBehaviour : MonoBehaviour
             }
         }
         renderer.materials = materials;
+        ReplaceInOtherParts(renderer, originals, materials);
+    }
+
+    /// <summary>
+    /// Gives the overridden materials to every other part of the model that uses the same ones. Most vanilla masks have separate parts for things like hair and hooks.
+    /// </summary>
+    private void ReplaceInOtherParts(MeshRenderer renderer, Material[] originals, Material[] materials)
+    {
+        foreach (MeshRenderer part in gameObject.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            if (part == renderer || !part.sharedMaterials.Any(a => a != null && originals.Contains(a)))
+            {
+                continue;
+            }
+
+            part.sharedMaterials = part.sharedMaterials.Select(a =>
+            {
+                int index = a == null ? -1 : Array.IndexOf(originals, a);
+                return index < 0 ? a : materials[index];
+            }).ToArray();
+        }
     }
 
     /// <summary>

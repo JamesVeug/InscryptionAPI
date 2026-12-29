@@ -76,3 +76,23 @@ internal static class LeshyAnimationController_SpawnMask
         return gameObject;
     }
 }
+
+/// <summary>
+/// The Mycologists' second head talks through eyes that only their own model has. With another model the event stopped at the first line.
+/// </summary>
+[HarmonyPatch(typeof(DuplicateMergeSequencer), nameof(DuplicateMergeSequencer.SetSideHeadTalking))]
+internal static class DuplicateMergeSequencer_SetSideHeadTalking
+{
+    [HarmonyPrefix]
+    internal static bool Prefix(bool sideHeadTalking)
+    {
+        LeshyAnimationController leshy = LeshyAnimationController.Instance;
+        if (leshy.CurrentMask != null && leshy.CurrentMask.GetComponent<DoctorMask>() != null)
+        {
+            return true;
+        }
+
+        leshy.SetHeadBool("doctor_sidehead", sideHeadTalking);
+        return false;
+    }
+}
