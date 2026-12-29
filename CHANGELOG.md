@@ -32,6 +32,7 @@
 * Added `TribeInfo.totemChoice`, to offer a tribe only as a totem top or only in card choices. If null, it follows `tribeChoice` as before.
 * Fixed starter decks with missing cards adding another `ModifyCardList` handler at every sync of the starter decks. The old decks were kept and updated for the rest of the session.
 * Fixed the retry button doing nothing after a run whose starter deck isn't registered anymore, usually because its mod was removed. The run now starts with the first starter deck, with a warning.
+* Fixed modded starter decks being out of reach at challenge level 1. A new run skipped the screen to pick one, because the game counts only its own decks.
 * Fixed the terrain settings of `Part1RegionData` never being used, because the region of the run is a copy. A region without terrain cards stopped every battle that would have had some.
 * Fixed the Mycologists' event stopping at its first line when their mask has another model, like the default flat one.
 * The texture of a custom mask now covers every part of the vanilla models that uses the same material, like the hair, hooks and hat. Before, only the first part changed: for the Doctor that was just the head band.

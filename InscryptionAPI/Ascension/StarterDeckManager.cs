@@ -296,4 +296,14 @@ public static class StarterDeckManager {
         __result = level >= fsd.UnlockLevel && (fsd.CustomUnlockCheck == null || fsd.CustomUnlockCheck(level));
         return false;
     }
+
+    /// <summary>
+    /// The game counts only its own decks. With one of those unlocked, at challenge level 1, a new run skipped the screen to pick a deck.
+    /// </summary>
+    [HarmonyPatch(typeof(AscensionUnlockSchedule), nameof(AscensionUnlockSchedule.NumStarterDecksUnlocked))]
+    [HarmonyPostfix]
+    private static void CountCustomStarterDecks(ref int __result, int level)
+    {
+        __result = AllDeckInfos.Count(deck => AscensionUnlockSchedule.StarterDeckIsUnlockedForLevel(deck.name, level));
+    }
 }
