@@ -14,6 +14,16 @@ public class MaskBehaviour : MonoBehaviour
     protected CustomMask maskData = null;
 
     /// <summary>
+    /// From here on a pixel of a flat mask counts as opaque.
+    /// </summary>
+    private const float SolidAlpha = 0.9f;
+
+    // Made for this object only, so they have to go with it
+    private Material fadedMaterial = null;
+    private Material depthMaterial = null;
+    private Texture2D fadedTexture = null;
+
+    /// <summary>
     /// Initialises the behaviour using the given <see cref="CustomMask"/>.
     /// </summary>
     /// <param name="mask">The <see cref="CustomMask"/> this behaviour will use.</param>
@@ -103,6 +113,92 @@ public class MaskBehaviour : MonoBehaviour
         }
         renderer.materials = materials;
         ReplaceInOtherParts(renderer, originals, materials);
+        if (mask.ModelType == MaskManager.ModelType.FlatMask)
+        {
+            AddFadedParts(renderer, materials[0]);
+        }
+    }
+
+    /// <summary>
+    /// The material of a flat mask can only show a pixel or a hole. What is half see-through is drawn once more over it, with a material that fades.
+    /// </summary>
+    private void AddFadedParts(MeshRenderer renderer, Material solid)
+    {
+        if (MaskManager.FadedFlatMaterial == null || solid.mainTexture is not Texture2D texture || !texture.isReadable)
+        {
+            return;
+        }
+
+        fadedTexture = CopyFadedParts(texture);
+        if (fadedTexture == null)
+        {
+            return;
+        }
+
+        solid.SetFloat("_Cutoff", SolidAlpha);
+        fadedMaterial = new Material(MaskManager.FadedFlatMaterial) { mainTexture = fadedTexture };
+
+        // Without this the fog takes what fades for something as far away as what is behind it, and makes it as dark. It is only in the depth of the picture, not in its colors
+        depthMaterial = new Material(solid) { mainTexture = fadedTexture };
+        depthMaterial.SetFloat("_Cutoff", 0.01f);
+        depthMaterial.SetShaderPassEnabled("ForwardBase", false);
+        depthMaterial.SetShaderPassEnabled("ForwardAdd", false);
+
+        // The model has one part, which is drawn again for every other material
+        renderer.sharedMaterials = renderer.sharedMaterials.Append(depthMaterial).Append(fadedMaterial).ToArray();
+    }
+
+    /// <returns>The texture with only the pixels that are half see-through, or null if there are none.</returns>
+    private static Texture2D CopyFadedParts(Texture2D texture)
+    {
+        Color32[] pixels = texture.GetPixels32();
+        bool[] faded = pixels.Select(a => a.a > 0 && a.a < SolidAlpha * 255f).ToArray();
+        if (!faded.Contains(true))
+        {
+            return null;
+        }
+
+        int width = texture.width;
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            // The pixels around them stay too. Otherwise a texture that is smoothed gets a thin gap there
+            if (!HasFadedNeighbour(faded, i, width))
+            {
+                pixels[i].a = 0;
+            }
+        }
+
+        Texture2D copy = new Texture2D(width, texture.height, TextureFormat.RGBA32, false) { filterMode = texture.filterMode, wrapMode = texture.wrapMode };
+        copy.SetPixels32(pixels);
+        copy.Apply();
+        return copy;
+    }
+
+    /// <summary>
+    /// Whether a pixel or one next to it is half see-through.
+    /// </summary>
+    private static bool HasFadedNeighbour(bool[] faded, int index, int width)
+    {
+        int x = index % width;
+        int y = index / width;
+        for (int otherY = Math.Max(0, y - 1); otherY <= y + 1 && otherY * width < faded.Length; otherY++)
+        {
+            for (int otherX = Math.Max(0, x - 1); otherX <= x + 1 && otherX < width; otherX++)
+            {
+                if (faded[otherY * width + otherX])
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void OnDestroy()
+    {
+        Destroy(fadedMaterial);
+        Destroy(depthMaterial);
+        Destroy(fadedTexture);
     }
 
     /// <summary>

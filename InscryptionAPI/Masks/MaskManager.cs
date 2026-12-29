@@ -204,6 +204,7 @@ public static class MaskManager
     private static List<CustomMask> GenerateBaseMasks()
     {
         InitializeDefaultModel("maskFlat", "CustomMask", ModelType.FlatMask);
+        CutOutFlatMask();
 
         List<CustomMask> list = new List<CustomMask>();
         foreach (LeshyAnimationController.Mask maskType in Enum.GetValues(typeof(LeshyAnimationController.Mask)))
@@ -241,6 +242,44 @@ public static class MaskManager
         resourceLookup.FromAssetBundleInAssembly<InscryptionAPIPlugin>(assetBundlePath, prefabName);
 
         TypeToPrefabLookup[modelType] = resourceLookup;
+    }
+
+    /// <summary>
+    /// Fades, for the parts of a flat mask that are half see-through.
+    /// </summary>
+    internal static Material FadedFlatMaterial { get; private set; }
+
+    /// <summary>
+    /// The material of the flat model fades, so it isn't in the depth of the picture. The game then takes the parts that are not in front of Leshy's head for the dark far behind him.
+    /// With holes that are cut out, it is drawn like the masks of the game.
+    /// </summary>
+    private static void CutOutFlatMask()
+    {
+        foreach (Renderer renderer in TypeToPrefabLookup[ModelType.FlatMask].Prefab.GetComponentsInChildren<Renderer>(true))
+        {
+            foreach (Material material in renderer.sharedMaterials)
+            {
+                // The shader in the bundle can only fade, and leaves out some of the lights. That of the game has everything
+                material.shader = Shader.Find("Standard");
+                if (FadedFlatMaterial == null)
+                {
+                    FadedFlatMaterial = new Material(material) { renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent };
+
+                    // The game only has the fading version of its shader without these
+                    FadedFlatMaterial.DisableKeyword("_EMISSION");
+                    FadedFlatMaterial.DisableKeyword("_GLOSSYREFLECTIONS_OFF");
+                    FadedFlatMaterial.DisableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                }
+                material.SetOverrideTag("RenderType", "TransparentCutout");
+                material.SetFloat("_Mode", 1f);
+                material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.One);
+                material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.Zero);
+                material.SetInt("_ZWrite", 1);
+                material.EnableKeyword("_ALPHATEST_ON");
+                material.DisableKeyword("_ALPHABLEND_ON");
+                material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            }
+        }
     }
 
     internal static LeshyAnimationController.Mask BossToMask(Opponent.Type opponentType)

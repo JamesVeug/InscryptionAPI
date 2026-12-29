@@ -34,6 +34,7 @@
 * Fixed the retry button doing nothing after a run whose starter deck isn't registered anymore, usually because its mod was removed. The run now starts with the first starter deck, with a warning.
 * Fixed the Mycologists' event stopping at its first line when their mask has another model, like the default flat one.
 * The texture of a custom mask now covers every part of the vanilla models that uses the same material, like the hair, hooks and hat. Before, only the first part changed: for the Doctor that was just the head band.
+* The default flat mask is drawn like the vanilla masks: its holes are cut out instead of faded. Before, everything that wasn't in front of Leshy's head was much darker than the rest. Only what is half see-through still fades.
 
 # 2.24.1
 * Added Extensions for setting the IconTexture of a Starter Deck.
