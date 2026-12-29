@@ -252,53 +252,53 @@ public class MaskBehaviour : MonoBehaviour
     }
 
     /// <summary>
-    /// Overrides the given <see cref="Material"/>'s bump map using the emission texture from the override object.
+    /// Overrides the given <see cref="Material"/>'s bump map using the normal map from the override object.
     /// </summary>
-    /// <param name="materialOverride">The <see cref="MaterialOverride"/> containing the emission texture to override the material with.</param>
+    /// <param name="materialOverride">The <see cref="MaterialOverride"/> containing the normal map to override the material with.</param>
     /// <param name="material">The <see cref="Material"/> to override.</param>
     protected virtual void OverrideNormalMap(MaterialOverride materialOverride, Material material)
     {
-        material.SetTexture("_BumpMap", materialOverride.Emission);
+        material.SetTexture("_BumpMap", materialOverride.NormalMap);
     }
 
     /// <summary>
-    /// Overrides the given <see cref="Material"/>'s occlusion map value using the emission texture from the override object.
+    /// Overrides the given <see cref="Material"/>'s occlusion map value using the occlusion map from the override object.
     /// </summary>
-    /// <param name="materialOverride">The <see cref="MaterialOverride"/> containing the emission texture to override the material with.</param>
+    /// <param name="materialOverride">The <see cref="MaterialOverride"/> containing the occlusion map to override the material with.</param>
     /// <param name="material">The <see cref="Material"/> to override.</param>
     protected virtual void OverrideOcclusionMap(MaterialOverride materialOverride, Material material)
     {
-        material.SetTexture("_OcclusionMap", materialOverride.Emission);
+        material.SetTexture("_OcclusionMap", materialOverride.OcclusionMap);
     }
 
     /// <summary>
-    /// Overrides the given <see cref="Material"/>'s detail mask using the emission texture from the override object.
+    /// Overrides the given <see cref="Material"/>'s detail mask using the detail mask from the override object.
     /// </summary>
-    /// <param name="materialOverride">The <see cref="MaterialOverride"/> containing the emission texture to override the material with.</param>
+    /// <param name="materialOverride">The <see cref="MaterialOverride"/> containing the detail mask to override the material with.</param>
     /// <param name="material">The <see cref="Material"/> to override.</param>
     protected virtual void OverrideDetailMask(MaterialOverride materialOverride, Material material)
     {
-        material.SetTexture("_DetailMask", materialOverride.Emission);
+        material.SetTexture("_DetailMask", materialOverride.DetailMask);
     }
 
     /// <summary>
-    /// Overrides the given <see cref="Material"/>'s parallax map using the emission texture from the override object.
+    /// Overrides the given <see cref="Material"/>'s parallax map using the height map from the override object.
     /// </summary>
-    /// <param name="materialOverride">The <see cref="MaterialOverride"/> containing the emission texture to override the material with.</param>
+    /// <param name="materialOverride">The <see cref="MaterialOverride"/> containing the height map to override the material with.</param>
     /// <param name="material">The <see cref="Material"/> to override.</param>
     protected virtual void OverrideHeightMap(MaterialOverride materialOverride, Material material)
     {
-        material.SetTexture("_ParallaxMap", materialOverride.Emission);
+        material.SetTexture("_ParallaxMap", materialOverride.HeightMap);
     }
 
     /// <summary>
-    /// Overrides the given <see cref="Material"/>'s metallic map using the emission texture from the override object.
+    /// Overrides the given <see cref="Material"/>'s metallic map using the metallic map from the override object.
     /// </summary>
-    /// <param name="materialOverride">The <see cref="MaterialOverride"/> containing the emission texture to override the material with.</param>
+    /// <param name="materialOverride">The <see cref="MaterialOverride"/> containing the metallic map to override the material with.</param>
     /// <param name="material">The <see cref="Material"/> to override.</param>
     protected virtual void OverrideMetallicMap(MaterialOverride materialOverride, Material material)
     {
-        material.SetTexture("_MetallicGlossMap", materialOverride.Emission);
+        material.SetTexture("_MetallicGlossMap", materialOverride.MetallicMap);
     }
 
     /// <summary>

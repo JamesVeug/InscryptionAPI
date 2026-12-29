@@ -162,7 +162,7 @@ public class MaterialOverride
     public MaterialOverride ChangeDetailMask(Texture2D tex)
     {
         DetailMask = tex;
-        OverrideMainTexture = true;
+        OverrideDetailMask = true;
         return this;
     }
     /// <summary>
