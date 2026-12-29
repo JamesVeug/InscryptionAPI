@@ -42,6 +42,10 @@ public class TribeInfo {
     /// </summary>
     public bool tribeChoice;
     /// <summary>
+    /// Whether or not this tribe can be offered as a totem top. If null, it is when <see cref="tribeChoice"/> is true.
+    /// </summary>
+    public bool? totemChoice;
+    /// <summary>
     /// The cardback texture displayed when this tribe appears in tribe card choice nodes. If null, the API will create one using the icon.
     /// </summary>
     public Texture2D cardback;
@@ -61,7 +65,8 @@ public static class TribeManager
     [Obsolete("Use InscryptionAPI.Card.TribeInfo instead.")]
     public class TribeInfo : InscryptionAPI.Card.TribeInfo { }
     
-    private static readonly List<Card.TribeInfo> tribes = new();
+    // Holds the legacy type, so NewTribes still works for mods that were built with an older version
+    private static readonly List<TribeInfo> tribes = new();
     private static readonly List<Tribe> tribeTypes = new();
     
     /// <summary>
@@ -71,13 +76,13 @@ public static class TribeManager
     /// <summary>
     /// All modded tribes added through the API.
     /// </summary>
-    private static readonly ObservableCollection<Card.TribeInfo> NewTribes = new(tribes);
-
+    [Obsolete("Use AllModdedTribes instead.")]
+    public static readonly ReadOnlyCollection<TribeInfo> NewTribes = new(tribes);
 
     /// <summary>
     /// All modded tribes added through the API.
     /// </summary>
-    public static IReadOnlyList<InscryptionAPI.Card.TribeInfo> AllModdedTribes => NewTribes;
+    public static IReadOnlyList<InscryptionAPI.Card.TribeInfo> AllModdedTribes => tribes;
     
     /// <summary>
     /// All modded tribe IDs added through the API.
@@ -133,6 +138,7 @@ public static class TribeManager
                 description = "Vanilla squirrel tribe",
                 tribe = Tribe.Squirrel,
                 tribeChoice = false,
+                totemChoice = true,
                 icon = ResourceBank.Get<Sprite>("Art/Cards/TribeIcons/tribeicon_squirrel")
             }
         };
@@ -154,7 +160,7 @@ public static class TribeManager
     {
         Tribe tribe = GuidManager.GetEnumValue<Tribe>(guid, name);
         Texture2D cardbackTexture = choiceCardbackTexture ?? (appearInTribeChoices ? MakePlaceholderCardback(tribeIcon) : null);
-        Card.TribeInfo info = new()
+        TribeInfo info = new()
         {
             guid = guid,
             name = name,
@@ -218,13 +224,19 @@ public static class TribeManager
     /// </summary>
     /// <param name="tr">The ID of the custom tribe to unregister.</param>
     /// <returns>True if the custom tribe was successfully unregistered.</returns>
-    public static bool Remove(Tribe tr) => NewTribes.Remove(NewTribes.FirstOrDefault(x => x.tribe == tr));
+    public static bool Remove(Tribe tr) => Remove(GetModdedTribeInfo(tr));
     /// <summary>
     /// Unregisters the given custom tribe.
     /// </summary>
     /// <param name="tr">The custom tribe to unregister.</param>
     /// <returns>True if the custom tribe was successfully unregistered.</returns>
-    public static bool Remove(Card.TribeInfo tr) => NewTribes.Remove(tr);
+    public static bool Remove(Card.TribeInfo tr) {
+        if (tr is not TribeInfo info || !tribes.Remove(info))
+            return false;
+
+        tribeTypes.Remove(info.tribe);
+        return true;
+    }
 
     /// <summary>
     /// Determines if the given <see cref="Tribe"/> was added by a mod.
@@ -239,7 +251,7 @@ public static class TribeManager
     /// <param name="tribe">Tribe to retrieve the <see cref="TribeInfo"/> of.</param>
     /// <remarks>Only custom tribes have an associated <see cref="TribeInfo"/>; returns null for vanilla tribes.</remarks>
     [Obsolete("Use GetModdedTribeInfo Instead.")]
-    public static TribeInfo GetCustomTribeInfo(Tribe tribe) => null;
+    public static TribeInfo GetCustomTribeInfo(Tribe tribe) => tribes.Find(x => x.tribe == tribe);
 
     /// <summary>
     /// Retrieves the <see cref="Card.TribeInfo"/> object associated with the given <see cref="Tribe"/> enum value.
@@ -256,7 +268,7 @@ public static class TribeManager
     public static Texture2D GetTribeIcon(Tribe tribe, bool useMissingIconIfNull = true) {
         Texture2D texture2D = null;
         if (IsCustomTribe(tribe)) {
-            foreach (Card.TribeInfo tribeInfo in NewTribes) {
+            foreach (Card.TribeInfo tribeInfo in tribes) {
                 if (tribeInfo.tribe != tribe)
                     continue;
 

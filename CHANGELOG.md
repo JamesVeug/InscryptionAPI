@@ -27,6 +27,9 @@
 * Fixed the game freezing when a region has more scarce scenery than fits on the map.
 * Fixed Giant cards without an animated portrait being empty, they now show their normal portrait.
 * Fixed the emission of Giant cards being higher than the portrait and losing pixels.
+* Fixed `TribeManager.AllModdedTribes` always being empty. Icons of modded tribes weren't found, totem tops for them weren't offered and `TribeManager.Remove` did nothing.
+* `TribeManager.NewTribes` and `TribeManager.GetCustomTribeInfo` work again for mods that were built with an older version.
+* Added `TribeInfo.totemChoice`, to offer a tribe only as a totem top or only in card choices. If null, it follows `tribeChoice` as before.
 
 # 2.24.1
 * Added Extensions for setting the IconTexture of a Starter Deck.
